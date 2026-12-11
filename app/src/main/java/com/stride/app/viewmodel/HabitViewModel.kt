@@ -1,140 +1,61 @@
 package com.stride.app.viewmodel
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
-import com.stride.app.data.memory.MemoryDataRepository
-import com.stride.app.domain.model.CalendarDay
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.stride.app.StrideApp
 import com.stride.app.domain.model.Habit
-import com.stride.app.domain.model.HabitFilter
-import com.stride.app.domain.model.HabitFrequency
 import com.stride.app.domain.repository.IHabitRepository
-import com.stride.app.util.Util
-import java.time.LocalDate
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
+class HabitViewModel(application: Application) : AndroidViewModel(application) {
 
-class HabitViewModel : ViewModel() {
-    companion object {
-        private var repository: IHabitRepository
+    private val repository: IHabitRepository = (application as StrideApp).habitRepository
 
-        init {
-            repository = MemoryDataRepository()
-        }
+    val habits: StateFlow<List<Habit>> = repository.getHabits()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-        fun getHabits(): List<Habit> {
-            return repository.getHabits()
-        }
+    suspend fun getHabitById(id: Int): Habit? {
+        return repository.getById(id)
+    }
 
-        fun getHabitById(id: Int): Habit? {
-            return repository.getHabitById(id)
-        }
+    suspend fun getHabitByName(name: String): Habit? {
+        return repository.getByName(name)
+    }
 
-        fun saveHabit(habit: Habit) {
+    fun saveHabit(habit: Habit, onComplete: () -> Unit) {
+        viewModelScope.launch {
             repository.addHabit(habit)
+            onComplete()
         }
+    }
 
-        fun updateHabit(habit: Habit) {
+    fun updateHabit(habit: Habit, onComplete: () -> Unit) {
+        viewModelScope.launch {
             repository.updateHabit(habit)
+            onComplete()
         }
+    }
 
-        fun removeHabit(id: Int) {
+    fun removeHabit(id: Int, onComplete: () -> Unit) {
+        viewModelScope.launch {
             repository.deleteHabit(id)
+            onComplete()
         }
+    }
 
-        fun getFilteredHabits(filter: HabitFilter, search: String): List<Habit> {
-            val result = mutableListOf<Habit>()
-            for (habit in repository.getHabits()) {
-                var matches = false
-                when (filter) {
-                    HabitFilter.ALL -> matches = true
-                    HabitFilter.PENDING -> matches = !isCompletedToday(habit.id)
-                    HabitFilter.DONE -> matches = isCompletedToday(habit.id)
-                    HabitFilter.DAILY -> matches = habit.frequency == HabitFrequency.DAILY
-                    HabitFilter.WEEKLY -> matches = habit.frequency == HabitFrequency.WEEKLY
-                }
-                if (matches && habit.name.uppercase().contains(search.trim().uppercase())) {
-                    result.add(habit)
-                }
+    class Factory(private val application: Application) : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass.isAssignableFrom(HabitViewModel::class.java)) {
+                return HabitViewModel(application) as T
+            } else {
+                throw IllegalArgumentException("Unknown ViewModel class")
             }
-            return result
-        }
-
-        fun isCompletedToday(habitId: Int): Boolean {
-            return getCompletedDates(habitId).contains(LocalDate.now())
-        }
-
-        fun toggleToday(habitId: Int) {
-            val done = isCompletedToday(habitId)
-            repository.setCompleted(habitId, LocalDate.now(), !done)
-        }
-
-        fun countCompletedToday(): Int {
-            var count = 0
-            for (habit in repository.getHabits()) {
-                if (isCompletedToday(habit.id)) {
-                    count++
-                }
-            }
-            return count
-        }
-
-        fun getCurrentStreak(habitId: Int): Int {
-            return Util.getCurrentStreak(getCompletedDates(habitId), LocalDate.now())
-        }
-
-        fun getBestStreak(habitId: Int): Int {
-            return Util.getBestStreak(getCompletedDates(habitId))
-        }
-
-        fun getMonthPercent(habitId: Int, month: LocalDate): Int {
-            val habit = repository.getHabitById(habitId)
-
-            if (habit == null) {
-                return 0
-            }
-            return Util.getMonthPercent(getCompletedDates(habitId), month,
-                habit.createdAt, LocalDate.now())
-
-        }
-
-        fun getCalendar(habitId: Int, month: LocalDate): List<CalendarDay> {
-            val habit = repository.getHabitById(habitId)
-            var startDate = LocalDate.now()
-
-            if (habit != null) {
-                startDate = habit.createdAt
-            }
-
-            return Util.buildMonthGrid(month, getCompletedDates(habitId),
-                LocalDate.now(), startDate)
-
-        }
-
-        fun getHabitsWithLocation(): List<Habit> {
-            val result = mutableListOf<Habit>()
-
-            for (habit in repository.getHabits()) {
-                if (habit.hasLocation()) {
-                    result.add(habit)
-                }
-            }
-
-            return result
-        }
-
-        fun getTimesCompleted(habitId: Int): Int {
-            return getCompletedDates(habitId).size
-        }
-
-        private fun getCompletedDates(habitId: Int): List<LocalDate> {
-            val dates = mutableListOf<LocalDate>()
-
-            for (log in repository.getLogsByHabit(habitId)) {
-
-                if (log.completed) {
-                    dates.add(log.date)
-                }
-            }
-            return dates
-
         }
     }
 }

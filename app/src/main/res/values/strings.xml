@@ -58,7 +58,7 @@
     <string name="TextFilterDaily">Daily</string>
     <string name="TextFilterWeekly">Weekly</string>
     <string name="TextHomeEmpty">No habits match your filter.</string>
-    <string name="TextSearchHabitHint">Search habits</string>
+    <string name="TextSearchHabitHint">Search habit by name</string>
     <string name="TextHomeEmptyNoHabits">You have no habits yet. Tap + to create one.</string>
     <string name="TextHabitCompletedContentDescription">Mark habit as completed</string>
     <string name="TextAddHabitDescription">Add habit</string>
@@ -154,6 +154,20 @@
     <string name="TextPhotoRemoved">Photo removed</string>
     <string name="TextPermissionCameraDenied">Camera permission is needed to take a photo.</string>
     <string name="TextPermissionLocationDenied">Location permission is needed to show your position.</string>
+
+
+
+    <!-- Habit CRUD -->
+    <string name="TextSaveQuestion">Do you want to update this habit?</string>
+    <string name="TextDeleteQuestion">Do you want to delete this habit?</string>
+    <string name="TextYes">Yes</string>
+    <string name="TextNo">No</string>
+    <string name="TextTitleDialogQuestion">Confirmation</string>
+    <string name="TextLoading">Loading...</string>
+    <string name="TextSaving">Saving...</string>
+    <string name="TextDeleting">Deleting...</string>
+    <string name="TextDataNoFound">Habit not found</string>
+    <string name="TextDuplicateData">A habit with that name already exists</string>
 
 
 

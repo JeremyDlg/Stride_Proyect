@@ -37,7 +37,48 @@
                 android:gravity="center"
                 android:text="@string/TextFormNewTitle"
                 android:textStyle="bold" />
-            <View android:layout_width="64dp" android:layout_height="1dp" />
+            <TextView
+                android:id="@+id/deleteButton"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:paddingVertical="8dp"
+                android:text="@string/TextDelete"
+                android:textColor="@color/stride_danger"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="invisible" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <EditText
+                android:id="@+id/searchInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input"
+                android:hint="@string/TextSearchHabitHint"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:padding="14dp"
+                android:textColor="@color/stride_text"
+                android:textColorHint="@color/stride_muted"
+                android:textSize="14sp" />
+            <ImageButton
+                android:id="@+id/searchButton"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="@string/TextFilterSearch"
+                android:padding="12dp"
+                android:src="@drawable/ic_search"
+                android:tint="@color/stride_accent_light" />
         </LinearLayout>
 
         <TextView android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:textColor="@color/stride_muted" android:textSize="12.5sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/TextName" />
@@ -90,7 +131,7 @@
                         android:importantForAccessibility="no"
                         android:id="@+id/iconActivityImage"
                         android:src="@drawable/ic_activity"
-                        android:tint="@color/stride_muted" />
+                        android:tint="@color/stride_accent_light" />
                 </FrameLayout>
                 <FrameLayout
                     android:id="@+id/iconBook"
@@ -105,7 +146,7 @@
                         android:importantForAccessibility="no"
                         android:id="@+id/iconBookImage"
                         android:src="@drawable/ic_book"
-                        android:tint="@color/stride_muted" />
+                        android:tint="@color/stride_accent_light" />
                 </FrameLayout>
                 <FrameLayout
                     android:id="@+id/iconSun"
@@ -120,7 +161,7 @@
                         android:importantForAccessibility="no"
                         android:id="@+id/iconSunImage"
                         android:src="@drawable/ic_sun"
-                        android:tint="@color/stride_muted" />
+                        android:tint="@color/stride_accent_light" />
                 </FrameLayout>
                 <FrameLayout
                     android:id="@+id/iconLeaf"
@@ -135,7 +176,7 @@
                         android:importantForAccessibility="no"
                         android:id="@+id/iconLeafImage"
                         android:src="@drawable/ic_leaf"
-                        android:tint="@color/stride_muted" />
+                        android:tint="@color/stride_accent_light" />
                 </FrameLayout>
                 <FrameLayout
                     android:id="@+id/iconEmoji"

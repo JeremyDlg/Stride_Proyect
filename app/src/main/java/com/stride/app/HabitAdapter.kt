@@ -8,12 +8,11 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.stride.app.domain.model.Habit
+import com.stride.app.domain.model.HabitFrequency
 import com.stride.app.util.Util
-import com.stride.app.viewmodel.HabitViewModel
 
 interface OnHabitActionListener {
     fun onHabitClick(habit: Habit)
-    fun onCheckClick(habit: Habit)
 }
 
 class HabitAdapter(
@@ -50,23 +49,20 @@ class HabitAdapter(
         fun bind(habit: Habit) {
 
             habitName.text = habit.name
-            habitStreak.text = HabitViewModel.getCurrentStreak(habit.id).toString() +
-                " " + itemView.context.getString(R.string.TextDays)
-            habitIcon.setImageResource(Util.getIconResource(habit.icon))
-            habitIcon.imageTintList = ColorStateList.valueOf(Util.getColorValue(habit.color))
 
-            if (HabitViewModel.isCompletedToday(habit.id)) {
-                habitCheck.setBackgroundResource(R.drawable.bg_check_on)
+            if (habit.frequency == HabitFrequency.DAILY) {
+                habitStreak.text = itemView.context.getString(R.string.TextFrequencyDaily)
             } else {
-                habitCheck.setBackgroundResource(R.drawable.bg_check_off)
+                habitStreak.text = itemView.context.getString(R.string.TextFrequencyWeekly)
             }
 
-            itemView.setOnClickListener(View.OnClickListener { view ->
+            habitIcon.setImageResource(Util.getIconResource(habit.icon))
+            habitIcon.imageTintList = ColorStateList.valueOf(Util.getColorValue(habit.color))
+            habitCheck.setBackgroundResource(R.drawable.bg_check_off)
+
+            itemView.setOnClickListener {
                 listener.onHabitClick(habit)
-            })
-            habitCheck.setOnClickListener(View.OnClickListener { view ->
-                listener.onCheckClick(habit)
-            })
+            }
         }
     }
 }

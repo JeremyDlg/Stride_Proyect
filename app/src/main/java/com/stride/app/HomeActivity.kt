@@ -8,16 +8,20 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.stride.app.domain.model.Habit
 import com.stride.app.domain.model.HabitFilter
+import com.stride.app.domain.model.HabitFrequency
 import com.stride.app.util.Util
 import com.stride.app.viewmodel.HabitViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 class HomeActivity : AppCompatActivity(), OnHabitActionListener {
 
@@ -32,6 +36,11 @@ class HomeActivity : AppCompatActivity(), OnHabitActionListener {
     private lateinit var chipWeekly: TextView
 
     private var filter = HabitFilter.ALL
+    private var allHabits: List<Habit> = emptyList()
+
+    private val habitViewModel: HabitViewModel by viewModels {
+        HabitViewModel.Factory(application)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -65,6 +74,13 @@ class HomeActivity : AppCompatActivity(), OnHabitActionListener {
         habitList.layoutManager = LinearLayoutManager(this)
         habitList.adapter = habitAdapter
 
+        lifecycleScope.launch {
+            habitViewModel.habits.collect { habits ->
+                allHabits = habits
+                applyFilter()
+            }
+        }
+
         searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
             }
@@ -77,42 +93,37 @@ class HomeActivity : AppCompatActivity(), OnHabitActionListener {
             }
         })
 
-        btnAddHabit.setOnClickListener(View.OnClickListener { view ->
-            openForm(0)
-        })
+        btnAddHabit.setOnClickListener {
+            openForm()
+        }
 
-        chipSearch.setOnClickListener(View.OnClickListener { view ->
+        chipSearch.setOnClickListener {
             toggleSearch()
-        })
+        }
 
-        chipAll.setOnClickListener(View.OnClickListener { view ->
+        chipAll.setOnClickListener {
             selectFilter(HabitFilter.ALL, chipAll)
-        })
-        chipPending.setOnClickListener(View.OnClickListener { view ->
+        }
+        chipPending.setOnClickListener {
             selectFilter(HabitFilter.PENDING, chipPending)
-        })
-        chipDone.setOnClickListener(View.OnClickListener { view ->
+        }
+        chipDone.setOnClickListener {
             selectFilter(HabitFilter.DONE, chipDone)
-        })
-        chipDaily.setOnClickListener(View.OnClickListener { view ->
+        }
+        chipDaily.setOnClickListener {
             selectFilter(HabitFilter.DAILY, chipDaily)
-        })
-        chipWeekly.setOnClickListener(View.OnClickListener { view ->
+        }
+        chipWeekly.setOnClickListener {
             selectFilter(HabitFilter.WEEKLY, chipWeekly)
-        })
+        }
 
-        navMap.setOnClickListener(View.OnClickListener { view ->
+        navMap.setOnClickListener {
             Util.openActivity(this, MapActivity::class.java)
-        })
+        }
 
-        navProfile.setOnClickListener(View.OnClickListener { view ->
+        navProfile.setOnClickListener {
             Util.openActivity(this, ProfileActivity::class.java)
-        })
-    }
-
-    override fun onResume() {
-        super.onResume()
-        applyFilter()
+        }
     }
 
     override fun onHabitClick(habit: Habit) {
@@ -121,15 +132,8 @@ class HomeActivity : AppCompatActivity(), OnHabitActionListener {
         startActivity(intent)
     }
 
-    override fun onCheckClick(habit: Habit) {
-        HabitViewModel.toggleToday(habit.id)
-        applyFilter()
-    }
-
-    private fun openForm(habitId: Int) {
-        val intent = Intent(this, HabitFormActivity::class.java)
-        intent.putExtra("habitId", habitId)
-        startActivity(intent)
+    private fun openForm() {
+        Util.openActivity(this, HabitFormActivity::class.java)
     }
 
     private fun selectFilter(newFilter: HabitFilter, selectedChip: TextView) {
@@ -151,13 +155,31 @@ class HomeActivity : AppCompatActivity(), OnHabitActionListener {
 
     private fun applyFilter() {
 
-        val habits = HabitViewModel.getFilteredHabits(filter, searchInput.text.toString())
-        habitAdapter.setHabits(habits)
+        val search = searchInput.text.toString().trim().uppercase()
+        val result = mutableListOf<Habit>()
 
-        if (habits.isEmpty()) {
+        for (habit in allHabits) {
+            var matches = false
+
+            when (filter) {
+                HabitFilter.ALL -> matches = true
+                HabitFilter.PENDING -> matches = true
+                HabitFilter.DONE -> matches = false
+                HabitFilter.DAILY -> matches = habit.frequency == HabitFrequency.DAILY
+                HabitFilter.WEEKLY -> matches = habit.frequency == HabitFrequency.WEEKLY
+            }
+
+            if (matches && habit.name.uppercase().contains(search)) {
+                result.add(habit)
+            }
+        }
+
+        habitAdapter.setHabits(result)
+
+        if (result.isEmpty()) {
             emptyText.visibility = View.VISIBLE
 
-            if (HabitViewModel.getHabits().isEmpty()) {
+            if (allHabits.isEmpty()) {
                 emptyText.setText(R.string.TextHomeEmptyNoHabits)
             } else {
                 emptyText.setText(R.string.TextHomeEmpty)
@@ -166,8 +188,7 @@ class HomeActivity : AppCompatActivity(), OnHabitActionListener {
             emptyText.visibility = View.GONE
         }
 
-        progressText.text = HabitViewModel.countCompletedToday().toString() + "/" +
-            HabitViewModel.getHabits().size
+        progressText.text = "0/" + allHabits.size
     }
 
     private fun toggleSearch() {

@@ -9,14 +9,17 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.stride.app.domain.model.HabitFrequency
 import com.stride.app.util.Util
 import com.stride.app.viewmodel.HabitViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 class HabitDetailActivity : AppCompatActivity() {
 
@@ -30,6 +33,10 @@ class HabitDetailActivity : AppCompatActivity() {
     private lateinit var monthTitle: TextView
 
     private var habitId = 0
+
+    private val habitViewModel: HabitViewModel by viewModels {
+        HabitViewModel.Factory(application)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,15 +57,15 @@ class HabitDetailActivity : AppCompatActivity() {
         monthCompletion = findViewById(R.id.monthCompletion)
         monthTitle = findViewById(R.id.monthTitle)
 
-        btnBack.setOnClickListener(View.OnClickListener { view ->
+        btnBack.setOnClickListener {
             finish()
-        })
-        btnEdit.setOnClickListener(View.OnClickListener { view ->
+        }
+        btnEdit.setOnClickListener {
             openForm()
-        })
-        btnDelete.setOnClickListener(View.OnClickListener { view ->
+        }
+        btnDelete.setOnClickListener {
             showDeleteDialog()
-        })
+        }
     }
 
     override fun onResume() {
@@ -68,37 +75,41 @@ class HabitDetailActivity : AppCompatActivity() {
 
     private fun loadHabit() {
 
-        val habit = HabitViewModel.getHabitById(habitId)
+        lifecycleScope.launch {
+            try {
+                val habit = habitViewModel.getHabitById(habitId)
 
-        if (habit == null) {
-            finish()
-            return
+                if (habit == null) {
+                    finish()
+                    return@launch
+                }
+
+                habitName.text = habit.name
+                habitIcon.setImageResource(Util.getIconResource(habit.icon))
+                habitIcon.imageTintList = ColorStateList.valueOf(Util.getColorValue(habit.color))
+
+                habitSubtitle.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+
+                if (habit.frequency == HabitFrequency.DAILY) {
+                    habitSubtitle.text = getString(R.string.TextFrequencyDaily)
+                } else {
+                    habitSubtitle.text = getString(R.string.TextFrequencyWeekly)
+                }
+
+                streakNumber.text = "0"
+                bestStreak.text = getString(R.string.TextDetailBestStreak) + " 0"
+                monthProgress.progress = 0
+                monthCompletion.text = "0% " + getString(R.string.TextDetailMonthCompletion)
+
+                monthTitle.text = LocalDate.now().format(
+                    DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
+                )
+            } catch (e: Exception) {
+                Toast.makeText(this@HabitDetailActivity, e.message.toString(),
+                    Toast.LENGTH_LONG).show()
+                finish()
+            }
         }
-
-        habitName.text = habit.name
-        habitIcon.setImageResource(Util.getIconResource(habit.icon))
-        habitIcon.imageTintList = ColorStateList.valueOf(Util.getColorValue(habit.color))
-
-        habitSubtitle.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
-
-        if (habit.frequency == HabitFrequency.DAILY) {
-            habitSubtitle.text = getString(R.string.TextFrequencyDaily)
-        } else {
-            habitSubtitle.text = getString(R.string.TextFrequencyWeekly)
-        }
-
-        streakNumber.text = HabitViewModel.getCurrentStreak(habit.id).toString()
-        bestStreak.text = getString(R.string.TextDetailBestStreak) + " " +
-            HabitViewModel.getBestStreak(habit.id)
-
-        val percent = HabitViewModel.getMonthPercent(habit.id, LocalDate.now())
-        monthProgress.progress = percent
-        monthCompletion.text = percent.toString() + "% " +
-            getString(R.string.TextDetailMonthCompletion)
-
-        monthTitle.text = LocalDate.now().format(
-            DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
-        )
     }
 
     private fun openForm() {
@@ -116,17 +127,18 @@ class HabitDetailActivity : AppCompatActivity() {
         val btnCancel = dialogView.findViewById<TextView>(R.id.cancelButton)
         val btnConfirm = dialogView.findViewById<TextView>(R.id.confirmButton)
 
-        btnCancel.setOnClickListener(View.OnClickListener { view ->
+        btnCancel.setOnClickListener {
             dialog.dismiss()
-        })
+        }
 
-        btnConfirm.setOnClickListener(View.OnClickListener { view ->
+        btnConfirm.setOnClickListener {
             dialog.dismiss()
-            HabitViewModel.removeHabit(habitId)
-            Toast.makeText(this, getString(R.string.TextHabitDeleted),
-                Toast.LENGTH_LONG).show()
-            finish()
-        })
+            habitViewModel.removeHabit(habitId) {
+                Toast.makeText(this, getString(R.string.TextHabitDeleted),
+                    Toast.LENGTH_LONG).show()
+                finish()
+            }
+        }
 
         dialog.show()
     }
