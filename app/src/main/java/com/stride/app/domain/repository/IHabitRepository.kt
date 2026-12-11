@@ -1,17 +1,13 @@
 package com.stride.app.domain.repository
 
 import com.stride.app.domain.model.Habit
-import com.stride.app.domain.model.HabitLog
-import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 
 interface IHabitRepository {
-    fun getHabits(): List<Habit>
-    fun getHabitById(id: Int): Habit?
-    fun addHabit(habit: Habit)
-    fun updateHabit(habit: Habit)
-    fun deleteHabit(id: Int)
-    fun getLogs(): List<HabitLog>
-    fun getLogsByHabit(habitId: Int): List<HabitLog>
-    fun setCompleted(habitId: Int, date: LocalDate, completed: Boolean)
-
+    fun getHabits(): Flow<List<Habit>>
+    suspend fun getById(id: Int): Habit?
+    suspend fun getByName(name: String): Habit?
+    suspend fun addHabit(habit: Habit)
+    suspend fun updateHabit(habit: Habit)
+    suspend fun deleteHabit(id: Int)
 }

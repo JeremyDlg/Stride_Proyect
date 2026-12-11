@@ -66,6 +66,7 @@
     <string name="TextFilterDaily">Diarios</string>
     <string name="TextFilterWeekly">Semanales</string>
     <string name="TextHomeEmpty">Ningún hábito coincide con tu filtro.</string>
+    <string name="TextSearchHabitHint">Buscar hábito por nombre</string>
     <string name="TextHomeEmptyNoHabits">Aún no tienes hábitos. Toca + para crear uno.</string>
     <string name="TextHabitCompletedContentDescription">Marcar hábito como cumplido</string>
     <string name="TextAddHabitDescription">Agregar hábito</string>
@@ -98,6 +99,7 @@
     <string name="TextNameRequiredError">El hábito necesita un nombre.</string>
     <string name="TextSaveHabit">Guardar hábito</string>
     <string name="TextHabitSaved">Hábito guardado</string>
+    <string name="TextHabitUpdated">Hábito actualizado</string>
     <string name="TextHabitDeleted">Hábito eliminado</string>
 
 
@@ -166,6 +168,20 @@
     <string name="TextPhotoRemoved">Foto eliminada</string>
     <string name="TextPermissionCameraDenied">Se necesita el permiso de la cámara para tomar una foto.</string>
     <string name="TextPermissionLocationDenied">Se necesita el permiso de ubicación para mostrar tu posición.</string>
+
+
+
+    <!-- Habit CRUD -->
+    <string name="TextSaveQuestion">¿Desea actualizar este hábito?</string>
+    <string name="TextDeleteQuestion">¿Desea eliminar este hábito?</string>
+    <string name="TextYes">Sí</string>
+    <string name="TextNo">No</string>
+    <string name="TextTitleDialogQuestion">Confirmación</string>
+    <string name="TextLoading">Cargando...</string>
+    <string name="TextSaving">Guardando...</string>
+    <string name="TextDeleting">Eliminando...</string>
+    <string name="TextDataNoFound">Hábito no encontrado</string>
+    <string name="TextDuplicateData">Ya existe un hábito con ese nombre</string>
 
 
 

@@ -10,6 +10,28 @@ Stride ayuda a los usuarios a construir constancia. Permite registrar hábitos p
 
 El objetivo es ofrecer una herramienta sencilla y fácil de usar que fomente la constancia mediante retroalimentación visual.
 
+## Estado del proyecto
+
+**Completado:**
+
+-  Mockups de las 9 pantallas y layouts de todas las activities
+-  Navegación entre pantallas con `Util.openActivity`
+-  CRUD de hábitos en una sola pantalla (crear, buscar, actualizar, eliminar)
+-  Diálogos de confirmación (Sí / No) al actualizar y eliminar
+-  Búsqueda por nombre en modo edición
+-  Base de datos Room (tabla `habits`) con datos que se conservan al cerrar la app
+-  Textos en español e inglés (`strings.xml`)
+-  Lista de hábitos en Inicio conectada a la base de datos
+
+**Pendiente:**
+
+-  Marcar hábitos como cumplidos cada día (tabla de registros)
+-  Rachas, calendario mensual y porcentaje de cumplimiento en el detalle
+-  Guardar el lugar del hábito desde el mapa y mostrar el mapa real
+-  Foto de perfil con cámara o galería
+-  Guardar los datos del perfil / login en la base de datos
+-  Cambio de idioma desde el perfil
+
 ## Integrantes
 
 | Nombre | Usuario de GitHub |
@@ -22,11 +44,38 @@ Proyecto individual.
 
 | Requisito | Cómo se cumple en Stride |
 |---|---|
-| CRUD | Crear, ver, editar y eliminar hábitos y sus registros diarios. |
-| Lista con filtros personalizados | Lista de hábitos de hoy con filtros: buscar por nombre, todos, pendientes, hechos, diarios y semanales. |
-| Acceso a cámara o galería | Foto de perfil tomada con la cámara o elegida desde la galería. |
-| Dialog | Confirmación al eliminar un hábito, selector de foto de perfil y selector de color personalizado. |
-| Mapa | Elegir la ubicación de un hábito en el mapa y ver todos los lugares con pines en una pantalla de mapa. |
+| CRUD | Crear, buscar, actualizar y eliminar hábitos desde el formulario, con los datos guardados en Room. |
+| Lista con filtros personalizados | Inicio muestra los hábitos guardados y permite buscarlos y filtrarlos por todos, pendientes, hechos, diarios y semanales. Los filtros pendientes/hechos todavía no distinguen registros diarios. |
+| Acceso a cámara o galería | Pendiente: el selector de foto existe, pero tomar o elegir una foto aún no guarda la imagen. |
+| Dialog | Confirmación Sí / No al actualizar y al eliminar un hábito. El selector de color personalizado sigue pendiente. |
+| Mapa | Pendiente: la pantalla de ubicación existe, pero todavía no devuelve ni guarda el lugar del hábito. |
+
+## Modelo de base de datos
+
+Tabla `habits`:
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `id` | INTEGER | Clave primaria autogenerada |
+| `name` | TEXT | Nombre del hábito |
+| `icon` | TEXT | Ícono elegido (`drop`, `activity`, `book`, `sun`, `leaf`) |
+| `color` | TEXT | Color del hábito en formato hexadecimal |
+| `frequency` | TEXT | Frecuencia (`DAILY` o `WEEKLY`) |
+| `createdAt` | TEXT | Fecha de creación (`LocalDate`) |
+| `placeName` | TEXT | Nombre del lugar (opcional) |
+| `latitude` | REAL | Latitud del lugar (opcional) |
+| `longitude` | REAL | Longitud del lugar (opcional) |
+
+La tabla `HabitLog` para los registros diarios queda pendiente.
+
+## Tecnologías
+
+- Kotlin y Android SDK con Activities y layouts XML.
+- Room (SQLite) con KSP para la base de datos local.
+- ViewModel, `StateFlow`, `Flow` y corrutinas (`viewModelScope` y `lifecycleScope`).
+- RecyclerView para la lista de hábitos de Inicio.
+- `java.time.LocalDate` con `TypeConverter` de Room.
+- Textos en inglés (`values/strings.xml`) y español (`values-es/strings.xml`).
 
 ## Mockups ilustrativos
 
@@ -74,3 +123,7 @@ Foto, nombre y correo del usuario. La foto se cambia tocándola, lo que abre el 
 ![Selector de foto](docs/mockups/selector-foto.png)
 
 Panel inferior con las opciones Tomar foto, Elegir de la galería y Quitar foto.
+
+## Video de demostración
+
+[Ver el video de la demostración](docs/proyecto_video.mp4)
